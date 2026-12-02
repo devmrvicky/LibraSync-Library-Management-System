@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LibraSync — Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">📚</div>
+    <div>
+      <div class="brand-name">LibraSync</div>
+      <div class="brand-sub">MCA Final Project</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main Menu</div>
+    <a href="#" class="nav-item active" data-page="dashboard">
+      <span class="nav-icon">🏠</span> Dashboard
+    </a>
+    <a href="#" class="nav-item" data-page="books">
+      <span class="nav-icon">📖</span> Books
+    </a>
+    <a href="#" class="nav-item" data-page="members">
+      <span class="nav-icon">👥</span> Members
+    </a>
+    <a href="#" class="nav-item" data-page="issues">
+      <span class="nav-icon">📤</span> Issue / Return
+    </a>
+    <a href="#" class="nav-item" data-page="fines">
+      <span class="nav-icon">💰</span> Fines
+    </a>
+
+    <div class="nav-section-label" style="margin-top:24px">Reports</div>
+    <a href="#" class="nav-item" data-page="reports">
+      <span class="nav-icon">📊</span> Reports
+    </a>
+    <a href="#" class="nav-item" data-page="settings">
+      <span class="nav-icon">⚙️</span> Settings
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-badge">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin User</div>
+        <div class="admin-role">Librarian</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle">☰</button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="Search books, members..." id="globalSearch">
+      </div>
+      <div class="notif-btn">🔔 <span class="notif-dot"></span></div>
+    </div>
+  </header>
+
+  <!-- Pages -->
+  <div class="page-container">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="stat-card card-blue">
+          <div class="stat-icon">📚</div>
+          <div class="stat-info">
+            <div class="stat-value" id="totalBooks">248</div>
+            <div class="stat-label">Total Books</div>
+          </div>
+        </div>
+        <div class="stat-card card-green">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="totalMembers">87</div>
+            <div class="stat-label">Members</div>
+          </div>
+        </div>
+        <div class="stat-card card-orange">
+          <div class="stat-icon">📤</div>
+          <div class="stat-info">
+            <div class="stat-value" id="issuedBooks">34</div>
+            <div class="stat-label">Issued Books</div>
+          </div>
+        </div>
+        <div class="stat-card card-red">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-info">
+            <div class="stat-value" id="overdueBooks">6</div>
+            <div class="stat-label">Overdue</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Issues</h2>
+            <button class="btn btn-sm btn-outline" onclick="showPage('issues')">View All</button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Book</th><th>Member</th><th>Issue Date</th><th>Due Date</th><th>Status</th></tr>
+            </thead>
+            <tbody id="recentIssues"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Quick Actions</h2>
+          </div>
+          <div class="quick-actions">
+            <button class="qa-btn" onclick="openModal('issueBookModal')">📤 Issue Book</button>
+            <button class="qa-btn" onclick="openModal('returnBookModal')">📥 Return Book</button>
+            <button class="qa-btn" onclick="openModal('addBookModal')">➕ Add Book</button>
+            <button class="qa-btn" onclick="openModal('addMemberModal')">👤 Add Member</button>
+          </div>
+          <div class="card-header" style="margin-top:20px">
+            <h2 class="card-title">Category Distribution</h2>
+          </div>
+          <div class="category-bars" id="categoryBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BOOKS PAGE ===== -->
+    <div id="page-books" class="page">
+      <div class="page-actions">
+        <input type="text" class="search-input" placeholder="Search books..." id="bookSearch">
+        <select class="filter-select" id="categoryFilter">
+          <option value="">All Categories</option>
+          <option>Science</option><option>Technology</option><option>Literature</option>
+          <option>History</option><option>Mathematics</option><option>Arts</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('addBookModal')">+ Add Book</button>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr><th>ISBN</th><th>Title</th><th>Author</th><th>Category</th><th>Copies</th><th>Available</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="booksTable"></tbody>
+        </table>
+        <div class="pagination" id="booksPagination"></div>
+      </div>
+    </div>
+
+    <!-- ===== MEMBERS PAGE ===== -->
+    <div id="page-members" class="page">
+      <div class="page-actions">
+        <input type="text" class="search-input" placeholder="Search members..." id="memberSearch">
+        <button class="btn btn-primary" onclick="openModal('addMemberModal')">+ Add Member</button>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Books Issued</th><th>Fine Due</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="membersTable"></tbody>
+        </table>
+        <div class="pagination" id="membersPagination"></div>
+      </div>
+    </div>
+
+    <!-- ===== ISSUE/RETURN PAGE ===== -->
+    <div id="page-issues" class="page">
+      <div class="page-actions">
+        <input type="text" class="search-input" placeholder="Search issues..." id="issueSearch">
+        <select class="filter-select" id="issueFilter">
+          <option value="">All</option>
+          <option value="issued">Issued</option>
+          <option value="returned">Returned</option>
+          <option value="overdue">Overdue</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('issueBookModal')">+ Issue Book</button>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr><th>Issue ID</th><th>Book</th><th>Member</th><th>Issue Date</th><th>Due Date</th><th>Return Date</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="issuesTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== FINES PAGE ===== -->
+    <div id="page-fines" class="page">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Fine Management</h2>
+          <div class="fine-rate">Fine Rate: ₹5/day overdue</div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Member</th><th>Book</th><th>Days Overdue</th><th>Fine Amount</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="finesTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS PAGE ===== -->
+    <div id="page-reports" class="page">
+      <div class="reports-grid">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">📊 Monthly Summary</h2></div>
+          <div class="report-stats">
+            <div class="rs"><div class="rs-val">34</div><div class="rs-lbl">Books Issued this Month</div></div>
+            <div class="rs"><div class="rs-val">28</div><div class="rs-lbl">Books Returned</div></div>
+            <div class="rs"><div class="rs-val">₹240</div><div class="rs-lbl">Fines Collected</div></div>
+            <div class="rs"><div class="rs-val">5</div><div class="rs-lbl">New Members</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">🏆 Most Popular Books</h2></div>
+          <div id="popularBooks"></div>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-header"><h2 class="card-title">📈 Issue Trend (Last 6 Months)</h2></div>
+          <div class="bar-chart" id="trendChart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <div id="page-settings" class="page">
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Library Settings</h2></div>
+          <div class="form-group">
+            <label>Library Name</label>
+            <input type="text" class="form-control" value="City Central Library">
+          </div>
+          <div class="form-group">
+            <label>Max Books per Member</label>
+            <input type="number" class="form-control" value="5">
+          </div>
+          <div class="form-group">
+            <label>Loan Period (Days)</label>
+            <input type="number" class="form-control" value="14">
+          </div>
+          <div class="form-group">
+            <label>Fine per Day (₹)</label>
+            <input type="number" class="form-control" value="5">
+          </div>
+          <button class="btn btn-primary">Save Settings</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Admin Profile</h2></div>
+          <div class="form-group">
+            <label>Admin Name</label>
+            <input type="text" class="form-control" value="Admin User">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" class="form-control" value="admin@library.com">
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" class="form-control" placeholder="Leave blank to keep current">
+          </div>
+          <button class="btn btn-primary">Update Profile</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end page-container -->
+</main>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Book Modal -->
+<div class="modal-overlay" id="addBookModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add New Book</h2>
+      <button class="modal-close" onclick="closeModal('addBookModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>ISBN</label>
+          <input type="text" class="form-control" id="bookIsbn" placeholder="978-XXXXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select class="form-control" id="bookCategory">
+            <option>Science</option><option>Technology</option><option>Literature</option>
+            <option>History</option><option>Mathematics</option><option>Arts</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Book Title</label>
+        <input type="text" class="form-control" id="bookTitle" placeholder="Enter book title">
+      </div>
+      <div class="form-group">
+        <label>Author</label>
+        <input type="text" class="form-control" id="bookAuthor" placeholder="Author name">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Publisher</label>
+          <input type="text" class="form-control" id="bookPublisher" placeholder="Publisher">
+        </div>
+        <div class="form-group">
+          <label>Year</label>
+          <input type="number" class="form-control" id="bookYear" placeholder="2024">
+        </div>
+        <div class="form-group">
+          <label>Copies</label>
+          <input type="number" class="form-control" id="bookCopies" value="1" min="1">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addBookModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addBook()">Add Book</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Member Modal -->
+<div class="modal-overlay" id="addMemberModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add New Member</h2>
+      <button class="modal-close" onclick="closeModal('addMemberModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" class="form-control" id="memberName" placeholder="Full name">
+        </div>
+        <div class="form-group">
+          <label>Member Type</label>
+          <select class="form-control" id="memberType">
+            <option>Student</option><option>Faculty</option><option>Staff</option><option>Public</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" class="form-control" id="memberEmail" placeholder="email@example.com">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" class="form-control" id="memberPhone" placeholder="10-digit number">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <input type="text" class="form-control" id="memberAddress" placeholder="Full address">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addMemberModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addMember()">Register Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- Issue Book Modal -->
+<div class="modal-overlay" id="issueBookModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Issue Book</h2>
+      <button class="modal-close" onclick="closeModal('issueBookModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Select Member</label>
+        <select class="form-control" id="issueMember"></select>
+      </div>
+      <div class="form-group">
+        <label>Select Book</label>
+        <select class="form-control" id="issueBook"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Issue Date</label>
+          <input type="date" class="form-control" id="issueDate">
+        </div>
+        <div class="form-group">
+          <label>Due Date (14 days)</label>
+          <input type="date" class="form-control" id="dueDate" readonly>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('issueBookModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="issueBook()">Issue Book</button>
+    </div>
+  </div>
+</div>
+
+<!-- Return Book Modal -->
+<div class="modal-overlay" id="returnBookModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Return Book</h2>
+      <button class="modal-close" onclick="closeModal('returnBookModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Select Issue Record</label>
+        <select class="form-control" id="returnIssue"></select>
+      </div>
+      <div class="form-group">
+        <label>Return Date</label>
+        <input type="date" class="form-control" id="returnDate">
+      </div>
+      <div class="fine-info" id="fineInfo" style="display:none">
+        <div class="fine-alert">⚠️ Fine applicable: <strong id="fineAmount">₹0</strong></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('returnBookModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="returnBook()">Process Return</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
